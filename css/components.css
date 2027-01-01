@@ -474,9 +474,93 @@
   }
 }
 
-@media (max-width: 460px) {
+@media (max-width: 600px) {
+  .card {
+    padding: 1rem 0.95rem;
+    border-radius: var(--radius-md);
+  }
+
+  .canvas-wrapper {
+    height: 215px;
+  }
+
+  .summary-table,
+  .summary-table thead,
+  .summary-table tbody,
+  .summary-table tr {
+    display: block;
+    width: 100%;
+  }
+
+  .summary-table thead {
+    display: none;
+  }
+
+  .summary-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .summary-table td {
+    padding: 0.95rem 0.65rem;
+    font-size: 1.2rem;
+    border-right: none !important;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .summary-table td:nth-child(odd) {
+    border-right: 1px solid var(--border-subtle) !important;
+  }
+
+  .summary-table td:nth-last-child(-n+2) {
+    border-bottom: none;
+  }
+
+  .summary-table td::before {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    margin-bottom: 0.25rem;
+  }
+
+  .summary-table td:nth-child(1)::before { content: "Total"; }
+  .summary-table td:nth-child(2)::before { content: "Ingreso"; }
+  .summary-table td:nth-child(3)::before { content: "Gastos"; }
+  .summary-table td:nth-child(4)::before { content: "Ahorro"; }
+
+  .modal-backdrop {
+    padding: 0.5rem;
+  }
+
+  .modal-panel {
+    max-height: 94dvh;
+    border-radius: var(--radius-md);
+  }
+
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding: 0.9rem 0.95rem;
+  }
+
   .actions-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .actions-grid .btn {
+    padding: 0.65rem 0.6rem;
+    font-size: 0.82rem;
+  }
+
+  .toast-container {
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    max-width: none;
   }
 }
 
