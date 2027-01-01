@@ -102,7 +102,6 @@
   function getHeaders(extra = {}) {
     return {
       apikey: SUPABASE.KEY,
-      Authorization: `Bearer ${SUPABASE.KEY}`,
       "Content-Type": "application/json",
       ...extra
     };
