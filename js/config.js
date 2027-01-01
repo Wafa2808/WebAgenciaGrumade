@@ -14,5 +14,10 @@ window.WebWala.config = {
     }
   ],
   STORAGE_PREFIX: "webwala_account_data_",
-  ACTIVE_ACCOUNT_KEY: "webwala_active_account"
+  ACTIVE_ACCOUNT_KEY: "webwala_active_account",
+  SUPABASE: {
+    URL: "https://xgqdeubmgwcxfrwahimm.supabase.co",
+    KEY: "sb_publishable_pK9QG31ZN87cwAaGfyyzOw_aVld3vnD",
+    TABLE: "movements"
+  }
 };

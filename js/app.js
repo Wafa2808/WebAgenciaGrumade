@@ -7,7 +7,12 @@
     getActiveAccountId,
     getMovements,
     saveMovements,
-    setActiveAccountId
+    setActiveAccountId,
+    fetchCloudMovements,
+    upsertCloudMovement,
+    deleteCloudMovement,
+    clearCloudMovements,
+    replaceCloudMovements
   } = window.WebWala.storage;
   const { exportPdfReport, parseMarkdownBackup } = window.WebWala.markdown;
   const { getCurrentMonthInfo, renderComparisonChart, renderFlowChart } = window.WebWala.charts;
@@ -119,6 +124,7 @@
           state.activeAccountId = nextId;
           setActiveAccountId(nextId);
           renderAll();
+          syncAccountFromCloud(nextId);
           showToast(`Cambiaste a la ventana "${getActiveAccount().name}"`, "info");
         }
         closeDrawer();
@@ -320,24 +326,32 @@
     if (state.editingId) {
       const idx = movements.findIndex((m) => m.id === state.editingId);
       if (idx !== -1) {
-        movements[idx] = {
+        const updated = {
           ...movements[idx],
           type,
           amount,
           description
         };
+        movements[idx] = updated;
         saveMovements(state.activeAccountId, movements);
+        upsertCloudMovement(state.activeAccountId, updated).catch(() => {
+          showToast("Guardado local, pero no se pudo sincronizar con la nube.", "error");
+        });
         showToast("Movimiento actualizado correctamente.", "success");
       }
     } else {
-      movements.push({
+      const created = {
         id: generateId(),
         date: new Date().toISOString().slice(0, 10),
         type,
         amount,
         description
-      });
+      };
+      movements.push(created);
       saveMovements(state.activeAccountId, movements);
+      upsertCloudMovement(state.activeAccountId, created).catch(() => {
+        showToast("Guardado local, pero no se pudo sincronizar con la nube.", "error");
+      });
       showToast(
         type === "ingreso"
           ? "Ingreso registrado correctamente."
@@ -354,8 +368,12 @@
 
   function handleDeleteSingleEntry() {
     if (!state.editingId) return;
-    const movements = getCurrentMovements().filter((m) => m.id !== state.editingId);
+    const deletedId = state.editingId;
+    const movements = getCurrentMovements().filter((m) => m.id !== deletedId);
     saveMovements(state.activeAccountId, movements);
+    deleteCloudMovement(deletedId).catch(() => {
+      showToast("Eliminado local, pero falló la sincronización en la nube.", "error");
+    });
     closeEntryModal();
     renderAll();
     showToast("Movimiento eliminado.", "info");
@@ -399,6 +417,9 @@
             : String(buffer || "");
         const { movements, sourceAccountName } = parseMarkdownBackup(text);
         saveMovements(state.activeAccountId, movements);
+        replaceCloudMovements(state.activeAccountId, movements).catch(() => {
+          showToast("Cargado local, pero no se pudo sincronizar con la nube.", "error");
+        });
         renderAll();
         const origin = sourceAccountName ? ` (respaldo de ${sourceAccountName})` : "";
         showToast(`Se cargaron ${movements.length} movimientos${origin}.`, "success");
@@ -443,6 +464,9 @@
         `¿Seguro que deseas borrar todos los movimientos de "${account.name}"? Todo quedará en cero.`,
         () => {
           clearMovements(state.activeAccountId);
+          clearCloudMovements(state.activeAccountId).catch(() => {
+            showToast("Borrado local, pero no se pudo sincronizar en la nube.", "error");
+          });
           renderAll();
           showToast(`Registro de "${account.name}" reiniciado a cero.`, "info");
         }
@@ -492,6 +516,23 @@
     });
   }
 
+  async function syncAccountFromCloud(accountId) {
+    try {
+      await fetchCloudMovements(accountId);
+      if (state.activeAccountId === accountId) {
+        renderAll();
+      }
+    } catch {
+      // Mantiene datos locales en caso de no haber conexión o si la tabla aún no existe
+    }
+  }
+
+  async function syncAllFromCloud() {
+    await Promise.allSettled(ACCOUNTS.map((acc) => fetchCloudMovements(acc.id)));
+    renderAll();
+  }
+
   bindEvents();
   renderAll();
+  syncAllFromCloud();
 })();
