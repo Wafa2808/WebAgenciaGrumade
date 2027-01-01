@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WebWala — Control de Dinero</title>
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <!-- Overlay del menú lateral -->
+  <div id="drawer-overlay" class="drawer-overlay" aria-hidden="true"></div>
+
+  <!-- Menú desplegable (hamburguesa) -->
+  <aside id="side-drawer" class="side-drawer" aria-label="Menú de cuentas">
+    <div class="drawer-header">
+      <div class="drawer-brand">
+        <span class="brand-dot"></span>
+        <span>WebWala</span>
+      </div>
+      <button id="drawer-close" class="icon-btn" aria-label="Cerrar menú" title="Cerrar menú">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-section-label">Cuentas / Ventanas</div>
+    <nav id="accounts-nav" class="accounts-nav"></nav>
+
+    <div class="drawer-footer">
+      <p>Cada cuenta mantiene sus movimientos y respaldos de forma independiente.</p>
+    </div>
+  </aside>
+
+  <!-- Barra superior -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="menu-toggle" class="hamburger-btn" aria-label="Abrir menú de cuentas" aria-expanded="false" title="Cambiar ventana">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="active-account-info">
+        <span class="account-label">Ventana activa</span>
+        <h1 id="active-account-name" class="account-title">Wala Alhamra</h1>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button id="btn-open-registro" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+        </svg>
+        <span>Registro</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="main-container">
+    <!-- Dashboard de flujo de dinero -->
+    <section class="dashboard-section" aria-label="Dashboard de flujo de dinero">
+      <div class="section-header">
+        <div>
+          <h2>Dashboard de Flujo</h2>
+          <p id="month-subtitle" class="section-subtitle">Visualización en tiempo real del mes actual</p>
+        </div>
+        <span id="movements-badge" class="badge">0 movimientos</span>
+      </div>
+
+      <div class="charts-grid charts-grid-asymmetric">
+        <article class="card chart-card">
+          <div class="card-header">
+            <div>
+              <h3 id="flow-chart-title">Flujo Neto del Mes</h3>
+              <p class="card-subtitle">Evolución acumulada día por día con los días reales del mes</p>
+            </div>
+            <span id="flow-trend-pill" class="trend-pill neutral">Sin cambios</span>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="flow-chart" width="640" height="250"></canvas>
+          </div>
+        </article>
+
+        <article class="card chart-card">
+          <div class="card-header">
+            <div>
+              <h3>Distribución</h3>
+              <p class="card-subtitle">Proporción entre Ingreso y Gastos</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><i class="dot dot-income"></i>Ingreso</span>
+              <span class="legend-item"><i class="dot dot-debt"></i>Gastos</span>
+            </div>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="comparison-chart" width="360" height="250"></canvas>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Tabla resumen de 4 celdas -->
+    <section class="summary-section" aria-label="Resumen de dinero">
+      <div class="summary-table-wrapper">
+        <table class="summary-table">
+          <thead>
+            <tr>
+              <th>Total</th>
+              <th>Ingreso</th>
+              <th>Gastos</th>
+              <th>Ahorro</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td id="main-total" class="cell-total neutral">$0.00</td>
+              <td id="main-income" class="cell-income">$0.00</td>
+              <td id="main-debt" class="cell-debt">$0.00</td>
+              <td id="main-savings" class="cell-savings">$0.00</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="summary-formula">Total = Ingreso − Gastos · Ahorro se registra aparte y no afecta el Total</p>
+    </section>
+  </main>
+
+  <!-- Ventana modal de Registro -->
+  <div id="registro-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="registro-title" hidden>
+    <div class="modal-panel modal-xl">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">Gestión de movimientos</span>
+          <h2 id="registro-title">Registro — Wala Alhamra</h2>
+        </div>
+        <button id="btn-close-registro" class="icon-btn" aria-label="Cerrar ventana de registro" title="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tabla resumen igual a la ventana principal -->
+        <div class="summary-table-wrapper compact">
+          <table class="summary-table">
+            <thead>
+              <tr>
+                <th>Total</th>
+                <th>Ingreso</th>
+                <th>Gastos</th>
+                <th>Ahorro</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td id="reg-total" class="cell-total neutral">$0.00</td>
+                <td id="reg-income" class="cell-income">$0.00</td>
+                <td id="reg-debt" class="cell-debt">$0.00</td>
+                <td id="reg-savings" class="cell-savings">$0.00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Tabla de movimientos detallados con botón Editar -->
+        <div class="movements-wrapper">
+          <table class="movements-table">
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Descripción</th>
+                <th class="text-right">Monto</th>
+                <th class="text-center">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="movements-tbody"></tbody>
+          </table>
+          <div id="movements-empty" class="empty-state">
+            <p>No hay movimientos registrados en esta cuenta.</p>
+            <span>Usa los botones <strong>Ingreso</strong>, <strong>Gastos</strong> o <strong>Ahorro</strong> para comenzar.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 botones abajo de la tabla -->
+      <div class="modal-footer actions-grid">
+        <button id="btn-add-income" class="btn btn-income">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Ingreso</span>
+        </button>
+
+        <button id="btn-add-debt" class="btn btn-debt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Gastos</span>
+        </button>
+
+        <button id="btn-add-savings" class="btn btn-savings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2V5z"></path>
+          </svg>
+          <span>Ahorro</span>
+        </button>
+
+        <button id="btn-save-md" class="btn btn-secondary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Guardar Registro</span>
+        </button>
+
+        <button id="btn-clear-all" class="btn btn-danger">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+          </svg>
+          <span>Eliminar Registro</span>
+        </button>
+
+        <button id="btn-load-md" class="btn btn-outline">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>Cargar Registro</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Input oculto para cargar archivos .pdf (y respaldos .md antiguos) -->
+  <input id="md-file-input" type="file" accept=".pdf,application/pdf,.md,text/markdown,text/plain" hidden />
+
+  <!-- Ventanita para agregar / editar Ingreso o Debo -->
+  <div id="entry-modal" class="modal-backdrop modal-backdrop-top" role="dialog" aria-modal="true" aria-labelledby="entry-modal-title" hidden>
+    <div class="modal-panel modal-sm">
+      <div class="modal-header">
+        <h3 id="entry-modal-title">Nuevo Ingreso</h3>
+        <button id="btn-close-entry" class="icon-btn" aria-label="Cerrar ventana" title="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="entry-form" class="modal-body form-stack" novalidate>
+        <div id="entry-type-group" class="form-group">
+          <label for="entry-type">Tipo de movimiento</label>
+          <select id="entry-type" class="input-field">
+            <option value="ingreso">Ingreso</option>
+            <option value="gasto">Gastos</option>
+            <option value="ahorro">Ahorro</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="entry-amount">Monto ($)</label>
+          <input
+            id="entry-amount"
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            placeholder="Ej. 50 o 125.50"
+            class="input-field"
+            required
+          />
+          <small class="form-hint">Sin negativos ni ceros a la izquierda (ej. 50, no 000050).</small>
+        </div>
+
+        <div class="form-group">
+          <label for="entry-description">Descripción breve</label>
+          <input
+            id="entry-description"
+            type="text"
+            maxlength="120"
+            placeholder="Ej. Pago de cliente, compra de material..."
+            class="input-field"
+            required
+          />
+        </div>
+
+        <p id="entry-error" class="form-error" hidden></p>
+
+        <div class="form-actions">
+          <button id="btn-delete-entry" type="button" class="btn btn-danger-ghost" hidden>Eliminar</button>
+          <div class="form-actions-right">
+            <button id="btn-cancel-entry" type="button" class="btn btn-outline">Cancelar</button>
+            <button id="btn-submit-entry" type="submit" class="btn btn-primary">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ventana de confirmación -->
+  <div id="confirm-modal" class="modal-backdrop modal-backdrop-top" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="modal-panel modal-sm">
+      <div class="modal-header">
+        <h3 id="confirm-title">Confirmar acción</h3>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" class="confirm-text"></p>
+      </div>
+      <div class="modal-footer confirm-footer">
+        <button id="btn-confirm-cancel" class="btn btn-outline">Cancelar</button>
+        <button id="btn-confirm-ok" class="btn btn-danger">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor de notificaciones toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Módulos JavaScript (compatibles con file:// y Vercel) -->
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/markdown.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
